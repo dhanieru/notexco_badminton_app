@@ -13,6 +13,8 @@ class TicketScreen extends StatelessWidget {
   final int courtSubtotal;
   final int racketSubtotal;
   final int grandTotal;
+  final bool fromHistory;
+  final bool isCancelled;
 
   const TicketScreen({
     super.key,
@@ -24,9 +26,15 @@ class TicketScreen extends StatelessWidget {
     required this.courtSubtotal,
     required this.racketSubtotal,
     required this.grandTotal,
+    this.fromHistory = false,
+    this.isCancelled = false,
   });
 
   void _backToHome(BuildContext context) {
+    if (fromHistory) {
+      Navigator.pop(context);
+      return;
+    }
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const HomeScreen()),
@@ -37,9 +45,9 @@ class TicketScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
+      canPop: fromHistory,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
+        if (!didPop && !fromHistory) {
           _backToHome(context);
         }
       },
@@ -48,7 +56,7 @@ class TicketScreen extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: AppColors.charcoal,
           foregroundColor: Colors.white,
-          automaticallyImplyLeading: false,
+          automaticallyImplyLeading: fromHistory,
           centerTitle: true,
           title: const Text(
             'E-Ticket Booking',
@@ -64,7 +72,9 @@ class TicketScreen extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: Colors.green.shade600,
+                    color: isCancelled
+                        ? Colors.red.shade600
+                        : Colors.green.shade600,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -74,9 +84,13 @@ class TicketScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Booking Berhasil Dikonfirmasi!',
-                  style: TextStyle(
+                Text(
+                  isCancelled
+                      ? 'Booking Dibatalkan'
+                      : fromHistory
+                          ? 'Detail Booking'
+                          : 'Booking Berhasil Dikonfirmasi!',
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: AppColors.charcoal,
@@ -84,7 +98,9 @@ class TicketScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tunjukkan E-Ticket ini ke petugas kasir GOR',
+                  isCancelled
+                      ? 'E-Ticket ini sudah tidak berlaku.'
+                      : 'Tunjukkan E-Ticket ini ke petugas kasir GOR',
                   style: TextStyle(
                     fontSize: 13,
                     color: Colors.grey.shade700,
@@ -162,14 +178,20 @@ class TicketScreen extends StatelessWidget {
                                 const SizedBox(height: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.blue,
+                                    color: isCancelled
+                                        ? Colors.red.shade700
+                                        : AppColors.blue,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: const Text(
-                                    'TERKONFIRMASI • BAYAR DI LOKASI',
-                                    style: TextStyle(
+                                  child: Text(
+                                    isCancelled
+                                        ? 'DIBATALKAN • TIDAK BERLAKU'
+                                        : 'TERKONFIRMASI • BAYAR DI LOKASI',
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -347,9 +369,11 @@ class TicketScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Total Pembayaran',
-                                style: TextStyle(
+                              Text(
+                                isCancelled
+                                    ? 'Total Booking Awal'
+                                    : 'Total Pembayaran',
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.charcoal,
@@ -380,10 +404,19 @@ class TicketScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: FilledButton.icon(
               onPressed: () => _backToHome(context),
-              icon: const Icon(Icons.home_rounded),
-              label: const Text(
-                'Kembali ke Beranda',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              icon: Icon(
+                fromHistory
+                    ? Icons.arrow_back_rounded
+                    : Icons.home_rounded,
+              ),
+              label: Text(
+                fromHistory
+                    ? 'Kembali ke Riwayat'
+                    : 'Kembali ke Beranda',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.charcoal,

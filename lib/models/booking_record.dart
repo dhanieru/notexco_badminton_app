@@ -11,6 +11,7 @@ class BookingRecord {
   final int racketSubtotal;
   final int grandTotal;
   bool isPaid;
+  bool isCancelled;
 
   BookingRecord({
     required this.bookingCode,
@@ -23,5 +24,6 @@ class BookingRecord {
     required this.racketSubtotal,
     required this.grandTotal,
     this.isPaid = false,
+    this.isCancelled = false,
   });
 }

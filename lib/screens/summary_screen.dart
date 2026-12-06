@@ -95,7 +95,34 @@ class _SummaryScreenState extends State<SummaryScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     for (final item in _items) {
-      DummyData.addBookings(item.court.id, item.dateKey, item.timeSlots);
+      for (final time in item.timeSlots) {
+        if (DummyData.isSlotBooked(
+          item.court.id,
+          item.dateKey,
+          time,
+        )) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '${item.court.name} pada '
+                '${item.dateLabel} jam $time '
+                'sudah dipesan.',
+              ),
+              backgroundColor: Colors.red.shade700,
+            ),
+          );
+
+          return;
+        }
+      }
+    }
+
+    for (final item in _items) {
+      DummyData.addBookings(
+        item.court.id,
+        item.dateKey,
+        item.timeSlots,
+      );
     }
 
     final bookingCode = _generateBookingCode();

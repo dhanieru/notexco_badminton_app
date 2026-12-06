@@ -90,6 +90,47 @@ class DummyData {
     bookingHistory.insert(0, record);
   }
 
+  static bool cancelBooking(BookingRecord record) {
+    if (!bookingHistory.contains(record) ||
+        record.isCancelled) {
+      return false;
+    }
+
+    for (final item in record.items) {
+      final key = '${item.court.id}_${item.dateKey}';
+
+      final slots = bookedSlots[key];
+
+      if (slots == null) continue;
+
+      for (final time in item.timeSlots) {
+        final usedByOtherBooking = bookingHistory.any(
+          (other) =>
+              other != record &&
+              !other.isCancelled &&
+              other.items.any(
+                (otherItem) =>
+                    otherItem.court.id == item.court.id &&
+                    otherItem.dateKey == item.dateKey &&
+                    otherItem.timeSlots.contains(time),
+              ),
+        );
+
+        if (!usedByOtherBooking) {
+          slots.remove(time);
+        }
+      }
+
+      if (slots.isEmpty) {
+        bookedSlots.remove(key);
+      }
+    }
+
+    record.isCancelled = true;
+
+    return true;
+  }
+
   static String formatRupiah(int amount) {
     final str = amount.toString();
     final buffer = StringBuffer();
