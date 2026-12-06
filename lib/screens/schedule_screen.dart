@@ -104,6 +104,26 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return false;
   }
 
+  bool _isSlotPassed(String time) {
+    if (_selectedDateIndex != 0) return false;
+
+    final now = DateTime.now();
+    final parts = time.split(':');
+    final slotHour = int.parse(parts[0]);
+    final slotMinute = int.parse(parts[1]);
+
+    final slotDateTime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      slotHour,
+      slotMinute,
+    );
+
+    final minBookingTime = now.add(const Duration(hours: 1));
+    return slotDateTime.isBefore(minBookingTime);
+  }
+
   void _onCourtChanged(CourtModel court) {
     if (_selectedCourt.id == court.id) return;
     setState(() {
@@ -118,6 +138,32 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       _selectedDateIndex = index;
       _selectedTimeSlots.clear();
     });
+  }
+
+  void _showClosedSlotMessage(String time) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.access_time_rounded, color: AppColors.mustard, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Slot jam $time sudah ditutup. Pemesanan minimal 1 jam sebelum main.',
+                  style: const TextStyle(fontSize: 13, color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: AppColors.charcoal,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 105),
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   void _toggleTimeSlot(String time) {
@@ -355,7 +401,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         const SizedBox(width: 8),
                         _buildLegendDot(AppColors.charcoal, AppColors.mustard, 'Dipilih'),
                         const SizedBox(width: 8),
-                        _buildLegendDot(Colors.grey.shade300, Colors.grey.shade400, 'Full'),
+                        _buildLegendDot(Colors.grey.shade300, Colors.grey.shade400, 'Terisi'),
                       ],
                     ),
                   ],
@@ -374,20 +420,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   itemCount: DummyData.timeSlots.length,
                   itemBuilder: (context, index) {
                     final time = DummyData.timeSlots[index];
-                    final isUnavailable = _isSlotUnavailable(time);
+                    final isBooked = _isSlotUnavailable(time);
+                    final isPassed = _isSlotPassed(time);
+                    final isDisabled = isBooked || isPassed;
                     final isSelected = _selectedTimeSlots.contains(time);
-
                     return InkWell(
-                      onTap: isUnavailable ? null : () => _toggleTimeSlot(time),
+                      onTap: isBooked
+                    ? null
+                    : (isPassed
+                        ? () => _showClosedSlotMessage(time)
+                        : () => _toggleTimeSlot(time)),
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isUnavailable
+                          color: isDisabled
                               ? Colors.grey.shade300
                               : (isSelected ? AppColors.charcoal : Colors.white),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isUnavailable
+                            color: isDisabled
                                 ? Colors.grey.shade400
                                 : (isSelected ? AppColors.mustard : Colors.grey.shade300),
                             width: isSelected ? 2 : 1,
@@ -401,21 +452,23 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                decoration: isUnavailable
+                                decoration: isDisabled
                                     ? TextDecoration.lineThrough
                                     : null,
-                                color: isUnavailable
+                                color: isDisabled
                                     ? Colors.grey.shade600
                                     : (isSelected ? AppColors.mustard : AppColors.charcoal),
                               ),
                             ),
                             Text(
-                              isUnavailable
+                              isBooked
                                   ? 'Booked'
-                                  : (isSelected ? 'Dipilih' : 'Tersedia'),
+                                  : isPassed
+                                    ? 'Closed'
+                                    : (isSelected ? 'Dipilih' : 'Tersedia'),
                               style: TextStyle(
                                 fontSize: 10,
-                                color: isUnavailable
+                                color: isDisabled
                                     ? Colors.grey.shade600
                                     : (isSelected ? Colors.white70 : Colors.grey.shade500),
                               ),

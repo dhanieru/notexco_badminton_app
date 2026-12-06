@@ -1,4 +1,5 @@
 import '../models/court_model.dart';
+import '../models/booking_record.dart';
 
 class DummyData {
   static const String gorName = 'EXCO Badminton Center';
@@ -63,6 +64,8 @@ class DummyData {
     'C4_${getTodayKey()}': ['17:00'],
   };
 
+  static final List<BookingRecord> bookingHistory = [];
+
   static String getTodayKey() {
     final now = DateTime.now();
     return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -81,6 +84,10 @@ class DummyData {
         bookedSlots[key]!.add(t);
       }
     }
+  }
+
+  static void saveBookingRecord(BookingRecord record) {
+    bookingHistory.insert(0, record);
   }
 
   static String formatRupiah(int amount) {

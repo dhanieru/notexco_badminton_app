@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 import '../data/dummy_data.dart';
 import '../models/booking_item.dart';
+import '../models/booking_record.dart';
 import 'schedule_screen.dart';
 import 'ticket_screen.dart';
 
@@ -98,6 +99,22 @@ class _SummaryScreenState extends State<SummaryScreen> {
     }
 
     final bookingCode = _generateBookingCode();
+    final customerName = _nameController.text.trim();
+    final customerPhone = _phoneController.text.trim();
+    final finalRacketCount = _isRentingRacket ? _racketCount : 0;
+
+    final record = BookingRecord(
+      bookingCode: bookingCode,
+      createdAt: DateTime.now(),
+      customerName: customerName,
+      customerPhone: customerPhone,
+      items: List<BookingItem>.from(_items),
+      racketCount: finalRacketCount,
+      courtSubtotal: _courtSubtotal,
+      racketSubtotal: _racketSubtotal,
+      grandTotal: _grandTotal,
+    );
+    DummyData.saveBookingRecord(record);
 
     Navigator.pushReplacement(
       context,
