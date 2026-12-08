@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 import '../data/dummy_data.dart';
 import '../models/court_model.dart';
+import 'staf_screen.dart';
 import 'schedule_screen.dart';
 import 'history_screen.dart';
 
@@ -23,11 +24,22 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          DummyData.gorName,
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: GestureDetector(
+          onLongPress: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const StafDashboardScreen(),
+              ),
+            );
+          },
+          child: const Text(
+            DummyData.gorName,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         centerTitle: false,
+
         actions: [
           IconButton(
             icon: const Icon(Icons.history),

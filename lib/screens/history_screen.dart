@@ -28,7 +28,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           content: Text(
             'Apakah Anda yakin ingin membatalkan '
             'booking ${record.bookingCode}?\n\n'
-            'Jadwal yang telah dipesan akan '
+            '*Jadwal yang telah dipesan akan '
             'kembali tersedia.',
           ),
           actions: [
@@ -133,11 +133,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                 final statusColor = record.isCancelled
                     ? Colors.red.shade700
-                    : Colors.green.shade700;
+                    : (record.isExpired
+                      ? Colors.grey.shade700
+                      : Colors.green.shade700);
 
                 final statusText = record.isCancelled
                     ? 'Dibatalkan'
-                    : 'Terkonfirmasi';
+                    : (record.isExpired
+                      ? 'Expired'
+                      : (record.isPaid ? 'Lunas' : 'Terkonfirmasi'));
+
+                final canCancel = !record.isCancelled && !record.isExpired && !record.isPaid;
 
                 return Card(
                   color: Colors.white,
@@ -276,6 +282,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     grandTotal: record.grandTotal,
                                     fromHistory: true,
                                     isCancelled: record.isCancelled,
+                                    isExpired: record.isExpired,
+                                    isPaid: record.isPaid,
                                   ),
                                 ),
                               );
@@ -302,16 +310,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           SizedBox(
                             width: double.infinity,
                             child: OutlinedButton.icon(
-                              onPressed: () {
-                                _cancelBooking(record);
-                              },
+                              onPressed: canCancel
+                                ? () => _cancelBooking(record)
+                                : null,
                               icon: const Icon(Icons.cancel_outlined),
-                              label: const Text('Batalkan Booking'),
+                              label: Text(
+                                record.isPaid
+                                    ? 'Sudah Lunas (Tidak Dapat Dibatalkan)'
+                                    : (record.isExpired
+                                      ? 'Waktu Habis (Expired)'
+                                      : 'Batalkan Booking'),
+                              ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.red.shade700,
+                                disabledForegroundColor: Colors.grey.shade500,
                                 side: BorderSide(
-                                  color: Colors.red.shade700,
+                                  color: canCancel
+                                      ? Colors.red.shade700
+                                      : Colors.grey.shade300,
                                 ),
+                                backgroundColor: canCancel
+                                    ? Colors.white
+                                    : Colors.grey.shade100,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),

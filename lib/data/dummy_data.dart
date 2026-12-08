@@ -1,4 +1,5 @@
 import '../models/court_model.dart';
+import '../models/booking_item.dart';
 import '../models/booking_record.dart';
 
 class DummyData {
@@ -64,7 +65,36 @@ class DummyData {
     'C4_${getTodayKey()}': ['17:00'],
   };
 
-  static final List<BookingRecord> bookingHistory = [];
+  static BookingRecord _createExpiredDummyRecord() {
+  final yesterday = DateTime.now().subtract(const Duration(days: 1));
+  final dateKey =
+      '${yesterday.year}-${yesterday.month.toString().padLeft(2, '0')}-${yesterday.day.toString().padLeft(2, '0')}';
+
+  return BookingRecord(
+    bookingCode: 'EXCO-0099',
+    createdAt: yesterday.subtract(const Duration(hours: 2)),
+    customerName: 'Budi (Simulasi Expired)',
+    customerPhone: '081299887766',
+    items: [
+      BookingItem(
+        court: courts[0],
+        dateKey: dateKey,
+        dateLabel: 'Kemarin (Simulasi)',
+        timeSlots: const ['19:00', '20:00'],
+      ),
+    ],
+    racketCount: 0,
+    courtSubtotal: 80000,
+    racketSubtotal: 0,
+    grandTotal: 80000,
+    isPaid: false,
+    isCancelled: false,
+  );
+}
+
+  static final List<BookingRecord> bookingHistory = [
+    _createExpiredDummyRecord(),
+  ];
 
   static String getTodayKey() {
     final now = DateTime.now();
@@ -73,7 +103,25 @@ class DummyData {
 
   static bool isSlotBooked(String courtId, String dateKey, String time) {
     final key = '${courtId}_$dateKey';
-    return bookedSlots[key]?.contains(time) ?? false;
+    final isStaticBooked = bookedSlots[key]?.contains(time) ?? false;
+    if (!isStaticBooked) return false;
+
+    final relatedRecords = bookingHistory.where(
+      (r) =>
+          !r.isCancelled &&
+          r.items.any(
+            (item) =>
+                item.court.id == courtId &&
+                item.dateKey == dateKey &&
+                item.timeSlots.contains(time),
+          ),
+    );
+
+    if (relatedRecords.isNotEmpty) {
+      return relatedRecords.any((r) => !r.isExpired);
+    }
+
+    return true;
   }
 
   static void addBookings(String courtId, String dateKey, List<String> times) {
@@ -92,7 +140,9 @@ class DummyData {
 
   static bool cancelBooking(BookingRecord record) {
     if (!bookingHistory.contains(record) ||
-        record.isCancelled) {
+        record.isCancelled ||
+        record.isPaid ||
+        record.isExpired) {
       return false;
     }
 
