@@ -26,4 +26,31 @@ class BookingRecord {
     this.isPaid = false,
     this.isCancelled = false,
   });
+
+  DateTime get earliestSchedule {
+    DateTime? earliest;
+    for (final item in items) {
+      final dateParts = item.dateKey.split('-');
+      final year = int.parse(dateParts[0]);
+      final month = int.parse(dateParts[1]);
+      final day = int.parse(dateParts[2]);
+
+      for (final slot in item.timeSlots) {
+        final timeParts = slot.split(':');
+        final hour = int.parse(timeParts[0]);
+        final minute = int.parse(timeParts[1]);
+        final dt = DateTime(year, month, day, hour, minute);
+
+        if (earliest == null || dt.isBefore(earliest)) {
+          earliest = dt;
+        }
+      }
+    }
+    return earliest ?? createdAt;
+  }
+  bool get isExpired {
+    if (isPaid || isCancelled) return false;
+    final expirationDeadline = earliestSchedule.add(const Duration(minutes: 30));
+    return DateTime.now().isAfter(expirationDeadline);
+  }
 }
