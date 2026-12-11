@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_palette.dart';
 import '../data/dummy_data.dart';
 import '../models/booking_record.dart';
+import 'membership_list_screen.dart';
 
 enum BookingFilter { all, unpaid, paid, expired, cancelled }
+
 enum BookingSort { newest, oldest, nearestSchedule }
 
 class StafDashboardScreen extends StatefulWidget {
@@ -87,7 +90,9 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal: Waktu booking ${record.bookingCode} sudah expired.'),
+          content: Text(
+            'Gagal: Waktu booking ${record.bookingCode} sudah expired.',
+          ),
           backgroundColor: Colors.red.shade700,
           behavior: SnackBarBehavior.floating,
         ),
@@ -117,7 +122,8 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         content: const Text(
-          'Semua riwayat booking baru akan dihapus dan jadwal lapangan kembali ke kondisi awal.',
+          'Semua transaksi booking dan membership akan dihapus. '
+          'Jadwal dummy kembali ke kondisi awal.',
         ),
         actions: [
           TextButton(
@@ -127,12 +133,12 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
           FilledButton(
             onPressed: () {
               setState(() {
-                //DummyData.resetBookings();
+                DummyData.resetBookings();
               });
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Data jadwal & riwayat booking telah di-reset.'),
+                  content: Text('Data booking dan membership telah di-reset.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -233,7 +239,7 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
         body: TabBarView(
           children: [
             _buildBookingListTab(records, displayedRecords, totalRevenue),
-            _buildMemberPlaceholderTab(),
+            MembershipList(isStaff: true),
           ],
         ),
       ),
@@ -243,10 +249,11 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
   Widget _buildBookingListTab(
     List<BookingRecord> allRecords,
     List<BookingRecord> displayedRecords,
-    int totalRevenue) {
+    int totalRevenue,
+  ) {
     final activeCount = allRecords
-      .where((r) => !r.isCancelled && !r.isExpired)
-      .length;
+        .where((r) => !r.isCancelled && !r.isExpired)
+        .length;
 
     return Column(
       children: [
@@ -325,29 +332,41 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
                   setState(() {
                     _selectedSort = sort;
                     if (sort == BookingSort.nearestSchedule &&
-                      (_selectedFilter == BookingFilter.all ||
-                          _selectedFilter == BookingFilter.expired ||
-                          _selectedFilter == BookingFilter.cancelled)) {
-                        _selectedFilter = BookingFilter.unpaid;
-                      }
+                        (_selectedFilter == BookingFilter.all ||
+                            _selectedFilter == BookingFilter.expired ||
+                            _selectedFilter == BookingFilter.cancelled)) {
+                      _selectedFilter = BookingFilter.unpaid;
+                    }
                   });
                 },
                 itemBuilder: (context) => const [
                   PopupMenuItem(
                     value: BookingSort.newest,
-                    child: Text('Terbaru Dipesan', style: TextStyle(fontSize: 13)),
+                    child: Text(
+                      'Terbaru Dipesan',
+                      style: TextStyle(fontSize: 13),
+                    ),
                   ),
                   PopupMenuItem(
                     value: BookingSort.nearestSchedule,
-                    child: Text('Jadwal Main Terdekat', style: TextStyle(fontSize: 13)),
+                    child: Text(
+                      'Jadwal Main Terdekat',
+                      style: TextStyle(fontSize: 13),
+                    ),
                   ),
                   PopupMenuItem(
                     value: BookingSort.oldest,
-                    child: Text('Terlama Dipesan', style: TextStyle(fontSize: 13)),
+                    child: Text(
+                      'Terlama Dipesan',
+                      style: TextStyle(fontSize: 13),
+                    ),
                   ),
                 ],
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.cream,
                     borderRadius: BorderRadius.circular(8),
@@ -356,8 +375,11 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.sort_rounded,
-                          size: 16, color: AppColors.charcoal),
+                      const Icon(
+                        Icons.sort_rounded,
+                        size: 16,
+                        color: AppColors.charcoal,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         _getSortLabel(_selectedSort),
@@ -375,7 +397,7 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
           ),
         ),
         const Divider(height: 1),
-        
+
         Expanded(
           child: displayedRecords.isEmpty
               ? Center(
@@ -461,32 +483,32 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
     final Color borderColor = isCancelled
         ? Colors.red.shade300
         : (isExpired
-            ? Colors.grey.shade400
-            : (isPaid ? Colors.green.shade400 : Colors.grey.shade300));
+              ? Colors.grey.shade400
+              : (isPaid ? Colors.green.shade400 : Colors.grey.shade300));
 
     final Color badgeBg = isCancelled
         ? Colors.red.shade50
         : (isExpired
-            ? Colors.grey.shade200
-            : (isPaid ? Colors.green.shade50 : Colors.orange.shade50));
+              ? Colors.grey.shade200
+              : (isPaid ? Colors.green.shade50 : Colors.orange.shade50));
 
     final Color badgeBorder = isCancelled
         ? Colors.red.shade600
         : (isExpired
-            ? Colors.grey.shade600
-            : (isPaid ? Colors.green.shade600 : Colors.orange.shade700));
+              ? Colors.grey.shade600
+              : (isPaid ? Colors.green.shade600 : Colors.orange.shade700));
 
     final Color badgeTextColor = isCancelled
         ? Colors.red.shade700
         : (isExpired
-            ? Colors.grey.shade800
-            : (isPaid ? Colors.green.shade700 : Colors.orange.shade800));
+              ? Colors.grey.shade800
+              : (isPaid ? Colors.green.shade700 : Colors.orange.shade800));
 
     final IconData badgeIcon = isCancelled
         ? Icons.cancel_rounded
         : (isExpired
-            ? Icons.timer_off_rounded
-            : (isPaid ? Icons.lock_rounded : Icons.pending_actions_rounded));
+              ? Icons.timer_off_rounded
+              : (isPaid ? Icons.lock_rounded : Icons.pending_actions_rounded));
 
     final String badgeLabel = isCancelled
         ? 'DIBATALKAN'
@@ -515,7 +537,9 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: isInactive
                             ? Colors.grey.shade600
@@ -547,7 +571,9 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: badgeBg,
                       borderRadius: BorderRadius.circular(20),
@@ -611,8 +637,9 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.35,
-                          decoration:
-                              isInactive ? TextDecoration.lineThrough : null,
+                          decoration: isInactive
+                              ? TextDecoration.lineThrough
+                              : null,
                           color: isInactive
                               ? Colors.grey.shade600
                               : AppColors.charcoal,
@@ -642,10 +669,10 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
                   isCancelled
                       ? 'Dibatalkan oleh pemesan'
                       : (isExpired
-                          ? 'Melewati batas waktu pembayaran'
-                          : (isPaid
-                              ? 'Pembayaran terverifikasi'
-                              : 'Ketuk badge status untuk konfirmasi lunas')),
+                            ? 'Melewati batas waktu pembayaran'
+                            : (isPaid
+                                  ? 'Pembayaran terverifikasi'
+                                  : 'Ketuk badge status untuk konfirmasi lunas')),
                   style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
                 ),
                 Text(
@@ -653,56 +680,11 @@ class _StafDashboardScreenState extends State<StafDashboardScreen> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
-                    decoration:
-                        isInactive ? TextDecoration.lineThrough : null,
+                    decoration: isInactive ? TextDecoration.lineThrough : null,
                     color: isInactive ? Colors.grey.shade500 : AppColors.blue,
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMemberPlaceholderTab() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.mustard.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.card_membership_rounded,
-                size: 42,
-                color: AppColors.charcoal,
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Manajemen Member GOR',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.charcoal,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Daftar member bulanan dan jadwal rutin akan ditampilkan di tab ini pada tahap pengembangan berikutnya.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey.shade700,
-                height: 1.4,
-              ),
             ),
           ],
         ),

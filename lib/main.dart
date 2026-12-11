@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
+
+import 'screens/main_screen.dart';
 
 void main() {
   runApp(const BadmintonBookingApp());
@@ -30,7 +31,7 @@ class BadmintonBookingApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: const MainScreen(),
     );
   }
 }

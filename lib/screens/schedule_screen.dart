@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_palette.dart';
 import '../data/dummy_data.dart';
 import '../models/booking_item.dart';
@@ -9,11 +10,7 @@ class ScheduleScreen extends StatefulWidget {
   final String? initialCourtId;
   final List<BookingItem>? existingItems;
 
-  const ScheduleScreen({
-    super.key,
-    this.initialCourtId,
-    this.existingItems,
-  });
+  const ScheduleScreen({super.key, this.initialCourtId, this.existingItems});
 
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
@@ -53,16 +50,28 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       });
     }
   }
+
   @override
   void dispose() {
     _courtScrollController.dispose();
     super.dispose();
   }
-  List<Map<String, String>>_generateNextDays() {
+
+  List<Map<String, String>> _generateNextDays() {
     const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     const monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
 
     final now = DateTime.now();
@@ -133,7 +142,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.access_time_rounded, color: AppColors.mustard, size: 20),
+              const Icon(
+                Icons.access_time_rounded,
+                color: AppColors.mustard,
+                size: 20,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -145,7 +158,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           ),
           backgroundColor: AppColors.charcoal,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 105),
           duration: const Duration(seconds: 3),
         ),
@@ -180,9 +195,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => SummaryScreen(bookingItems: [newItem]),
-      ),
+      MaterialPageRoute(builder: (_) => SummaryScreen(bookingItems: [newItem])),
     );
   }
 
@@ -234,14 +247,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           width: 145,
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: isSelected ? AppColors.charcoal : Colors.white,
+                            color: isSelected
+                                ? AppColors.charcoal
+                                : Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.mustard
                                   : (court.isPro
-                                      ? AppColors.mustard.withValues(alpha: 0.7)
-                                      : Colors.grey.shade300),
+                                        ? AppColors.mustard.withValues(
+                                            alpha: 0.7,
+                                          )
+                                        : Colors.grey.shade300),
                               width: isSelected ? 2 : 1,
                             ),
                           ),
@@ -250,20 +267,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     court.name,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
-                                      color: isSelected ? Colors.white : AppColors.charcoal,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppColors.charcoal,
                                     ),
                                   ),
                                   if (court.isPro)
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 5, vertical: 1),
+                                        horizontal: 5,
+                                        vertical: 1,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: AppColors.mustard,
                                         borderRadius: BorderRadius.circular(4),
@@ -293,7 +315,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: isSelected ? AppColors.mustard : AppColors.blue,
+                                  color: isSelected
+                                      ? AppColors.mustard
+                                      : AppColors.blue,
                                 ),
                               ),
                             ],
@@ -330,10 +354,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           duration: const Duration(milliseconds: 180),
                           width: 82,
                           decoration: BoxDecoration(
-                            color: isSelected ? AppColors.mustard : Colors.white,
+                            color: isSelected
+                                ? AppColors.mustard
+                                : Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isSelected ? AppColors.charcoal : Colors.grey.shade300,
+                              color: isSelected
+                                  ? AppColors.charcoal
+                                  : Colors.grey.shade300,
                               width: isSelected ? 1.5 : 1,
                             ),
                           ),
@@ -383,11 +411,29 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     ),
                     Row(
                       children: [
-                        _buildLegendDot(Colors.white, Colors.grey.shade400, 'Kosong'),
+                        _buildLegendDot(
+                          Colors.white,
+                          Colors.grey.shade400,
+                          'Kosong',
+                        ),
                         const SizedBox(width: 8),
-                        _buildLegendDot(AppColors.charcoal, AppColors.mustard, 'Dipilih'),
+                        _buildLegendDot(
+                          AppColors.charcoal,
+                          AppColors.mustard,
+                          'Dipilih',
+                        ),
                         const SizedBox(width: 8),
-                        _buildLegendDot(Colors.grey.shade300, Colors.grey.shade400, 'Terisi'),
+                        _buildLegendDot(
+                          Colors.grey.shade300,
+                          Colors.grey.shade400,
+                          'Terisi',
+                        ),
+                        const SizedBox(width: 8),
+                        _buildLegendDot(
+                          Colors.blue.shade100,
+                          Colors.blue.shade400,
+                          'Member',
+                        ),
                       ],
                     ),
                   ],
@@ -407,26 +453,37 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   itemBuilder: (context, index) {
                     final time = DummyData.timeSlots[index];
                     final isBooked = _isSlotUnavailable(time);
+                    final isMember = DummyData.isMemberSlotBooked(
+                      _selectedCourt.id,
+                      _nextDays[_selectedDateIndex]['key']!,
+                      time,
+                    );
                     final isPassed = _isSlotPassed(time);
                     final isDisabled = isBooked || isPassed;
                     final isSelected = _selectedTimeSlots.contains(time);
                     return InkWell(
                       onTap: isBooked
-                    ? null
-                    : (isPassed
-                        ? () => _showClosedSlotMessage(time)
-                        : () => _toggleTimeSlot(time)),
+                          ? null
+                          : (isPassed
+                                ? () => _showClosedSlotMessage(time)
+                                : () => _toggleTimeSlot(time)),
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isDisabled
+                          color: isMember
+                              ? Colors.blue.shade100
+                              : isDisabled
                               ? Colors.grey.shade300
-                              : (isSelected ? AppColors.charcoal : Colors.white),
+                              : (isSelected
+                                    ? AppColors.charcoal
+                                    : Colors.white),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: isDisabled
                                 ? Colors.grey.shade400
-                                : (isSelected ? AppColors.mustard : Colors.grey.shade300),
+                                : (isSelected
+                                      ? AppColors.mustard
+                                      : Colors.grey.shade300),
                             width: isSelected ? 2 : 1,
                           ),
                         ),
@@ -443,20 +500,26 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                     : null,
                                 color: isDisabled
                                     ? Colors.grey.shade600
-                                    : (isSelected ? AppColors.mustard : AppColors.charcoal),
+                                    : (isSelected
+                                          ? AppColors.mustard
+                                          : AppColors.charcoal),
                               ),
                             ),
                             Text(
-                              isBooked
+                              isMember
+                                  ? 'Member'
+                                  : isBooked
                                   ? 'Booked'
                                   : isPassed
-                                    ? 'Closed'
-                                    : (isSelected ? 'Dipilih' : 'Tersedia'),
+                                  ? 'Closed'
+                                  : (isSelected ? 'Dipilih' : 'Tersedia'),
                               style: TextStyle(
                                 fontSize: 10,
                                 color: isDisabled
                                     ? Colors.grey.shade600
-                                    : (isSelected ? Colors.white70 : Colors.grey.shade500),
+                                    : (isSelected
+                                          ? Colors.white70
+                                          : Colors.grey.shade500),
                               ),
                             ),
                           ],
@@ -518,7 +581,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       foregroundColor: AppColors.mustard,
                       disabledBackgroundColor: Colors.grey.shade300,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 14),
+                        horizontal: 20,
+                        vertical: 14,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

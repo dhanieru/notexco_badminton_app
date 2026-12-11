@@ -1,4 +1,3 @@
-
 class Validators {
   static String? validateName(String? value) {
     final name = value?.trim() ?? '';

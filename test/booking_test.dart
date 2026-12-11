@@ -9,11 +9,7 @@ void main() {
     expect(record.isExpired, true);
 
     expect(
-      DummyData.isSlotBooked(
-        item.court.id,
-        item.dateKey,
-        item.timeSlots.first,
-      ),
+      DummyData.isSlotBooked(item.court.id, item.dateKey, item.timeSlots.first),
       false,
     );
   });

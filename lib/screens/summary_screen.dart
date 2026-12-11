@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_palette.dart';
 import '../data/dummy_data.dart';
 import '../models/booking_item.dart';
@@ -10,10 +11,7 @@ import '../utils/validators.dart';
 class SummaryScreen extends StatefulWidget {
   final List<BookingItem> bookingItems;
 
-  const SummaryScreen({
-    super.key,
-    required this.bookingItems,
-  });
+  const SummaryScreen({super.key, required this.bookingItems});
 
   @override
   State<SummaryScreen> createState() => _SummaryScreenState();
@@ -61,9 +59,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   Future<void> _addAnotherCourt() async {
     final newItem = await Navigator.push<BookingItem>(
       context,
-      MaterialPageRoute(
-        builder: (_) => ScheduleScreen(existingItems: _items),
-      ),
+      MaterialPageRoute(builder: (_) => ScheduleScreen(existingItems: _items)),
     );
 
     if (!mounted || newItem == null) return;
@@ -99,11 +95,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
     do {
       code = 'EXCO-${number.toString().padLeft(4, '0')}';
       number++;
-    } while (
-      DummyData.bookingHistory.any(
-        (record) => record.bookingCode == code,
-      )
-    );
+    } while (DummyData.bookingHistory.any(
+      (record) => record.bookingCode == code,
+    ));
 
     return code;
   }
@@ -152,11 +146,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
           return;
         }
 
-        if (DummyData.isSlotBooked(
-          item.court.id,
-          item.dateKey,
-          time,
-        )) {
+        if (DummyData.isSlotBooked(item.court.id, item.dateKey, time)) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -257,7 +247,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                   side: BorderSide(
-                    color: item.court.isPro ? AppColors.mustard : Colors.grey.shade300,
+                    color: item.court.isPro
+                        ? AppColors.mustard
+                        : Colors.grey.shade300,
                     width: item.court.isPro ? 1.5 : 1,
                   ),
                 ),
@@ -279,7 +271,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: item.court.isPro
                                   ? AppColors.mustard
@@ -314,8 +308,11 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          Icon(Icons.calendar_today,
-                              size: 14, color: Colors.grey.shade600),
+                          Icon(
+                            Icons.calendar_today,
+                            size: 14,
+                            color: Colors.grey.shade600,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             item.dateLabel,
@@ -333,7 +330,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                         children: item.timeSlots.map((slot) {
                           return Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.charcoal,
                               borderRadius: BorderRadius.circular(6),
@@ -425,7 +424,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                     validator: Validators.validateName,
                   ),
@@ -441,7 +442,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                     validator: Validators.validatePhone,
                   ),
@@ -465,7 +468,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: _isRentingRacket ? AppColors.mustard : Colors.grey.shade300,
+                  color: _isRentingRacket
+                      ? AppColors.mustard
+                      : Colors.grey.shade300,
                   width: _isRentingRacket ? 1.5 : 1,
                 ),
               ),
@@ -530,7 +535,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
                             children: [
                               _buildStepperButton(
                                 icon: Icons.remove,
-                                onTap: _racketCount > 1 ? _decrementRacket : null,
+                                onTap: _racketCount > 1
+                                    ? _decrementRacket
+                                    : null,
                               ),
                               SizedBox(
                                 width: 38,
@@ -658,8 +665,10 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.charcoal,
                   foregroundColor: AppColors.mustard,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

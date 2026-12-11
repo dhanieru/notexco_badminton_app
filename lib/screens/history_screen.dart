@@ -1,16 +1,16 @@
-
 import 'package:flutter/material.dart';
+
 import '../data/dummy_data.dart';
 import '../theme/app_palette.dart';
 import '../models/booking_record.dart';
 import 'ticket_screen.dart';
+import 'membership_list_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
   @override
-  State<HistoryScreen> createState() =>
-      _HistoryScreenState();
+  State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
@@ -21,9 +21,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         return AlertDialog(
           title: const Text(
             'Batalkan Booking?',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
           content: Text(
             'Apakah Anda yakin ingin membatalkan '
@@ -78,7 +76,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     final history = DummyData.bookingHistory;
@@ -90,22 +87,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
         foregroundColor: Colors.white,
         title: const Text(
           'Riwayat Booking',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Riwayat Membership',
+            icon: const Icon(Icons.card_membership),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MembershipListScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: history.isEmpty
           ? const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.history,
-                    size: 70,
-                    color: Colors.grey,
-                  ),
+                  Icon(Icons.history, size: 70, color: Colors.grey),
                   SizedBox(height: 16),
                   Text(
                     'Belum Ada Riwayat Booking',
@@ -118,9 +120,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   SizedBox(height: 8),
                   Text(
                     'Pemesanan Anda akan tampil di sini.',
-                    style: TextStyle(
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(color: Colors.grey),
                   ),
                 ],
               ),
@@ -134,16 +134,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 final statusColor = record.isCancelled
                     ? Colors.red.shade700
                     : (record.isExpired
-                      ? Colors.grey.shade700
-                      : Colors.green.shade700);
+                          ? Colors.grey.shade700
+                          : Colors.green.shade700);
 
                 final statusText = record.isCancelled
                     ? 'Dibatalkan'
                     : (record.isExpired
-                      ? 'Expired'
-                      : (record.isPaid ? 'Lunas' : 'Terkonfirmasi'));
+                          ? 'Expired'
+                          : (record.isPaid ? 'Lunas' : 'Terkonfirmasi'));
 
-                final canCancel = !record.isCancelled && !record.isExpired && !record.isPaid;
+                final canCancel =
+                    !record.isCancelled && !record.isExpired && !record.isPaid;
 
                 return Card(
                   color: Colors.white,
@@ -151,71 +152,63 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   margin: const EdgeInsets.only(bottom: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: Colors.grey.shade300,
-                    ),
+                    side: BorderSide(color: Colors.grey.shade300),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.confirmation_number_outlined,
-                            color: AppColors.charcoal,
-                          ),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.confirmation_number_outlined,
+                              color: AppColors.charcoal,
+                            ),
 
-                          const SizedBox(width: 8),
+                            const SizedBox(width: 8),
 
-                          Expanded(
-                            child: Text(
-                              record.bookingCode,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.charcoal,
+                            Expanded(
+                              child: Text(
+                                record.bookingCode,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.charcoal,
+                                ),
                               ),
                             ),
-                          ),
 
-                          const SizedBox(width: 8),
+                            const SizedBox(width: 8),
 
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              statusText,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: statusColor,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                statusText,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: statusColor,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-
+                          ],
+                        ),
 
                         const Divider(height: 24),
 
                         ...record.items.map((item) {
                           return Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: 12,
-                            ),
+                            padding: const EdgeInsets.only(bottom: 12),
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   item.court.name,
@@ -227,12 +220,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 const SizedBox(height: 6),
                                 Text(item.dateLabel),
                                 const SizedBox(height: 4),
-                                Text(
-                                  'Jam: ${item.timeSlots.join(', ')}',
-                                ),
-                                Text(
-                                  'Durasi: ${item.totalHours} jam',
-                                ),
+                                Text('Jam: ${item.timeSlots.join(', ')}'),
+                                Text('Durasi: ${item.totalHours} jam'),
                               ],
                             ),
                           );
@@ -241,19 +230,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         const Divider(),
 
                         Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
                               'Total Pembayaran',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                             Text(
-                              DummyData.formatRupiah(
-                                record.grandTotal,
-                              ),
+                              DummyData.formatRupiah(record.grandTotal),
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -295,9 +279,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.charcoal,
                               foregroundColor: AppColors.mustard,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -311,15 +293,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             width: double.infinity,
                             child: OutlinedButton.icon(
                               onPressed: canCancel
-                                ? () => _cancelBooking(record)
-                                : null,
+                                  ? () => _cancelBooking(record)
+                                  : null,
                               icon: const Icon(Icons.cancel_outlined),
                               label: Text(
                                 record.isPaid
                                     ? 'Sudah Lunas (Tidak Dapat Dibatalkan)'
                                     : (record.isExpired
-                                      ? 'Waktu Habis (Expired)'
-                                      : 'Batalkan Booking'),
+                                          ? 'Waktu Habis (Expired)'
+                                          : 'Batalkan Booking'),
                               ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.red.shade700,

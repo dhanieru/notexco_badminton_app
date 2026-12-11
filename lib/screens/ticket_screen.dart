@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_palette.dart';
 import '../data/dummy_data.dart';
 import '../models/booking_item.dart';
-import 'home_screen.dart';
+import 'main_screen.dart';
 
 class TicketScreen extends StatelessWidget {
   final String bookingCode;
@@ -41,7 +42,7 @@ class TicketScreen extends StatelessWidget {
     }
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const MainScreen()),
       (route) => false,
     );
   }
@@ -78,13 +79,17 @@ class TicketScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isCancelled
                         ? Colors.red.shade600
-                        : (isExpired ? Colors.grey.shade600 : Colors.green.shade600),
+                        : (isExpired
+                              ? Colors.grey.shade600
+                              : Colors.green.shade600),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     isCancelled
-                      ? Icons.close_rounded
-                      : (isExpired ? Icons.timer_off_rounded : Icons.check_rounded),
+                        ? Icons.close_rounded
+                        : (isExpired
+                              ? Icons.timer_off_rounded
+                              : Icons.check_rounded),
                     color: Colors.white,
                     size: 38,
                   ),
@@ -94,12 +99,12 @@ class TicketScreen extends StatelessWidget {
                   isCancelled
                       ? 'Booking Dibatalkan'
                       : (isExpired
-                        ? 'Booking Kedaluwarsa (Expired)'
-                        : (isPaid
-                            ? 'Pembayaran Lunas!'
-                            : (fromHistory
-                                ? 'Detail Booking'
-                                : 'Booking Berhasil Dikonfirmasi!'))),
+                            ? 'Booking Kedaluwarsa (Expired)'
+                            : (isPaid
+                                  ? 'Pembayaran Lunas!'
+                                  : (fromHistory
+                                        ? 'Detail Booking'
+                                        : 'Booking Berhasil Dikonfirmasi!'))),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
@@ -111,15 +116,12 @@ class TicketScreen extends StatelessWidget {
                   isCancelled
                       ? 'E-Ticket ini sudah tidak berlaku.'
                       : (isExpired
-                        ? 'Batas waktu pembayaran (maks. 30 menit setelah jadwal) telah habis.'
-                        : (isPaid
-                            ? 'Pembayaran telah dikonfirmasi lunas oleh kasir GOR.'
-                            : 'Tunjukkan E-Ticket & bayar di kasir (maks. 30 menit setelah jadwal)')),
+                            ? 'Batas waktu pembayaran (maks. 30 menit setelah jadwal) telah habis.'
+                            : (isPaid
+                                  ? 'Pembayaran telah dikonfirmasi lunas oleh kasir GOR.'
+                                  : 'Tunjukkan E-Ticket & bayar di kasir (maks. 30 menit setelah jadwal)')),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade700,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                 ),
               ],
             ),
@@ -152,7 +154,7 @@ class TicketScreen extends StatelessWidget {
                                 width: 90,
                                 color: AppColors.mustard.withValues(alpha: 0.9),
                               ),
-                            ),                            
+                            ),
                           ),
                           Positioned(
                             right: 80,
@@ -162,9 +164,11 @@ class TicketScreen extends StatelessWidget {
                               transform: Matrix4.skewX(-0.28),
                               child: Container(
                                 width: 18,
-                                color: AppColors.mustard.withValues(alpha: 0.45),
+                                color: AppColors.mustard.withValues(
+                                  alpha: 0.45,
+                                ),
                               ),
-                            ),                            
+                            ),
                           ),
 
                           Padding(
@@ -200,18 +204,20 @@ class TicketScreen extends StatelessWidget {
                                     color: isCancelled
                                         ? Colors.red.shade700
                                         : (isExpired
-                                          ? Colors.grey.shade700
-                                          : (isPaid ? Colors.green.shade700 : AppColors.blue)),
+                                              ? Colors.grey.shade700
+                                              : (isPaid
+                                                    ? Colors.green.shade700
+                                                    : AppColors.blue)),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     isCancelled
                                         ? 'DIBATALKAN • TIDAK BERLAKU'
                                         : (isExpired
-                                          ? 'EXPIRED • TIDAK BERLAKU'
-                                          : (isPaid
-                                              ? 'TERKONFIRMASI • LUNAS'
-                                              : 'TERKONFIRMASI • BAYAR DI LOKASI')),
+                                              ? 'EXPIRED • TIDAK BERLAKU'
+                                              : (isPaid
+                                                    ? 'TERKONFIRMASI • LUNAS'
+                                                    : 'TERKONFIRMASI • BAYAR DI LOKASI')),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 10,
@@ -234,10 +240,16 @@ class TicketScreen extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: _buildInfoColumn('Nama Pemesan', customerName),
+                                child: _buildInfoColumn(
+                                  'Nama Pemesan',
+                                  customerName,
+                                ),
                               ),
                               Expanded(
-                                child: _buildInfoColumn('No. WhatsApp / HP', customerPhone),
+                                child: _buildInfoColumn(
+                                  'No. WhatsApp / HP',
+                                  customerPhone,
+                                ),
                               ),
                             ],
                           ),
@@ -290,7 +302,9 @@ class TicketScreen extends StatelessWidget {
                                           const SizedBox(width: 6),
                                           Container(
                                             padding: const EdgeInsets.symmetric(
-                                                horizontal: 6, vertical: 2),
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
                                             decoration: BoxDecoration(
                                               color: item.court.isPro
                                                   ? AppColors.mustard
@@ -299,7 +313,9 @@ class TicketScreen extends StatelessWidget {
                                                   BorderRadius.circular(4),
                                             ),
                                             child: Text(
-                                              item.court.isPro ? 'PRO' : 'STANDAR',
+                                              item.court.isPro
+                                                  ? 'PRO'
+                                                  : 'STANDAR',
                                               style: const TextStyle(
                                                 fontSize: 9,
                                                 fontWeight: FontWeight.bold,
@@ -356,8 +372,11 @@ class TicketScreen extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(Icons.sports_tennis,
-                                          size: 18, color: AppColors.charcoal),
+                                      const Icon(
+                                        Icons.sports_tennis,
+                                        size: 18,
+                                        color: AppColors.charcoal,
+                                      ),
                                       const SizedBox(width: 8),
                                       Text(
                                         'Sewa Raket ($racketCount unit)',
@@ -392,8 +411,10 @@ class TicketScreen extends StatelessWidget {
                             children: [
                               Text(
                                 (isCancelled || isExpired)
-                                  ? 'Total Booking Awal'
-                                  : (isPaid ? 'Total Dibayar (Lunas)' : 'Total Pembayaran'),
+                                    ? 'Total Booking Awal'
+                                    : (isPaid
+                                          ? 'Total Dibayar (Lunas)'
+                                          : 'Total Pembayaran'),
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
@@ -426,14 +447,10 @@ class TicketScreen extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => _backToHome(context),
               icon: Icon(
-                fromHistory
-                    ? Icons.arrow_back_rounded
-                    : Icons.home_rounded,
+                fromHistory ? Icons.arrow_back_rounded : Icons.home_rounded,
               ),
               label: Text(
-                fromHistory
-                    ? 'Kembali ke Riwayat'
-                    : 'Kembali ke Beranda',
+                fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Beranda',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -460,10 +477,7 @@ class TicketScreen extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            color: Colors.grey.shade600,
-          ),
+          style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
         ),
         const SizedBox(height: 3),
         Text(

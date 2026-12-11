@@ -48,9 +48,12 @@ class BookingRecord {
     }
     return earliest ?? createdAt;
   }
+
   bool get isExpired {
     if (isPaid || isCancelled) return false;
-    final expirationDeadline = earliestSchedule.add(const Duration(minutes: 30));
+    final expirationDeadline = earliestSchedule.add(
+      const Duration(minutes: 30),
+    );
     return DateTime.now().isAfter(expirationDeadline);
   }
 }

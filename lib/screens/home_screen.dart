@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_palette.dart';
 import '../data/dummy_data.dart';
 import '../models/court_model.dart';
 import 'staf_screen.dart';
 import 'schedule_screen.dart';
-import 'history_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -28,9 +28,7 @@ class HomeScreen extends StatelessWidget {
           onLongPress: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const StafDashboardScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const StafDashboardScreen()),
             );
           },
           child: const Text(
@@ -39,31 +37,14 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         centerTitle: false,
-
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.history),
-            tooltip: 'Riwayat Booking',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const HistoryScreen(),
-                ),
-              );
-            },
-          ),
-        ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: Container(
-              decoration: const BoxDecoration(
-                color: AppColors.mustard,
-              ),
+              decoration: const BoxDecoration(color: AppColors.mustard),
               child: Stack(
                 children: [
                   Positioned(
@@ -97,7 +78,10 @@ class HomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF24272B),
                             borderRadius: BorderRadius.circular(6),
@@ -123,7 +107,10 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.blue,
                             borderRadius: BorderRadius.circular(4),
@@ -165,7 +152,11 @@ class HomeScreen extends StatelessWidget {
             runSpacing: 8,
             children: DummyData.facilities.map((facility) {
               return Chip(
-                avatar: Icon(Icons.check_circle, size: 16, color: colorScheme.primary),
+                avatar: Icon(
+                  Icons.check_circle,
+                  size: 16,
+                  color: colorScheme.primary,
+                ),
                 label: Text(facility, style: const TextStyle(fontSize: 12)),
                 backgroundColor: colorScheme.surfaceContainerLowest,
                 side: BorderSide(color: Colors.grey.shade300),
@@ -193,26 +184,6 @@ class HomeScreen extends StatelessWidget {
 
           ...DummyData.courts.map((court) => _buildCourtCard(context, court)),
         ],
-      ),
-
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
-            onPressed: () => _openSchedule(context),
-            icon: const Icon(Icons.calendar_month),
-            label: const Text(
-              'Booking Sekarang',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -245,7 +216,9 @@ class HomeScreen extends StatelessWidget {
               ),
               child: Icon(
                 Icons.sports_tennis,
-                color: court.isPro ? Colors.amber.shade800 : colorScheme.primary,
+                color: court.isPro
+                    ? Colors.amber.shade800
+                    : colorScheme.primary,
                 size: 26,
               ),
             ),
@@ -266,9 +239,14 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: court.isPro ? Colors.amber.shade100 : Colors.grey.shade200,
+                          color: court.isPro
+                              ? Colors.amber.shade100
+                              : Colors.grey.shade200,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -276,7 +254,9 @@ class HomeScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: court.isPro ? Colors.amber.shade900 : Colors.grey.shade800,
+                            color: court.isPro
+                                ? Colors.amber.shade900
+                                : Colors.grey.shade800,
                           ),
                         ),
                       ),
@@ -306,7 +286,10 @@ class HomeScreen extends StatelessWidget {
             OutlinedButton(
               onPressed: () => _openSchedule(context, initialCourtId: court.id),
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
