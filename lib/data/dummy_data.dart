@@ -103,35 +103,26 @@ class DummyData {
 
   static bool isSlotBooked(String courtId, String dateKey, String time) {
     final key = '${courtId}_$dateKey';
-    final isStaticBooked = bookedSlots[key]?.contains(time) ?? false;
-    if (!isStaticBooked) return false;
 
-    final relatedRecords = bookingHistory.where(
-      (r) =>
-          !r.isCancelled &&
-          r.items.any(
-            (item) =>
-                item.court.id == courtId &&
-                item.dateKey == dateKey &&
-                item.timeSlots.contains(time),
-          ),
-    );
-
-    if (relatedRecords.isNotEmpty) {
-      return relatedRecords.any((r) => !r.isExpired);
+    if (bookedSlots[key]?.contains(time) ?? false) {
+      return true;
     }
 
-    return true;
-  }
+    for (final record in bookingHistory) {
+      if (record.isCancelled || record.isExpired) {
+        continue;
+      }
 
-  static void addBookings(String courtId, String dateKey, List<String> times) {
-    final key = '${courtId}_$dateKey';
-    bookedSlots.putIfAbsent(key, () => []);
-    for (final t in times) {
-      if (!bookedSlots[key]!.contains(t)) {
-        bookedSlots[key]!.add(t);
+      for (final item in record.items) {
+        if (item.court.id == courtId &&
+            item.dateKey == dateKey &&
+            item.timeSlots.contains(time)) {
+          return true;
+        }
       }
     }
+
+    return false;
   }
 
   static void saveBookingRecord(BookingRecord record) {
@@ -146,39 +137,18 @@ class DummyData {
       return false;
     }
 
-    for (final item in record.items) {
-      final key = '${item.court.id}_${item.dateKey}';
-
-      final slots = bookedSlots[key];
-
-      if (slots == null) continue;
-
-      for (final time in item.timeSlots) {
-        final usedByOtherBooking = bookingHistory.any(
-          (other) =>
-              other != record &&
-              !other.isCancelled &&
-              other.items.any(
-                (otherItem) =>
-                    otherItem.court.id == item.court.id &&
-                    otherItem.dateKey == item.dateKey &&
-                    otherItem.timeSlots.contains(time),
-              ),
-        );
-
-        if (!usedByOtherBooking) {
-          slots.remove(time);
-        }
-      }
-
-      if (slots.isEmpty) {
-        bookedSlots.remove(key);
-      }
-    }
-
     record.isCancelled = true;
 
     return true;
+  }
+
+  static bool isSlotClosed(String dateKey, String time) {
+    final schedule = DateTime.parse('${dateKey}T$time:00');
+
+    final minimumTime =
+        DateTime.now().add(const Duration(hours: 1));
+
+    return schedule.isBefore(minimumTime);
   }
 
   static String formatRupiah(int amount) {

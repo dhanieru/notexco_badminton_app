@@ -105,23 +105,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   bool _isSlotPassed(String time) {
-    if (_selectedDateIndex != 0) return false;
+    final dateKey = _nextDays[_selectedDateIndex]['key']!;
 
-    final now = DateTime.now();
-    final parts = time.split(':');
-    final slotHour = int.parse(parts[0]);
-    final slotMinute = int.parse(parts[1]);
-
-    final slotDateTime = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      slotHour,
-      slotMinute,
-    );
-
-    final minBookingTime = now.add(const Duration(hours: 1));
-    return slotDateTime.isBefore(minBookingTime);
+    return DummyData.isSlotClosed(dateKey, time);
   }
 
   void _onCourtChanged(CourtModel court) {
@@ -187,15 +173,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       timeSlots: sortedTimes,
     );
 
-    final updatedList = <BookingItem>[
-      ...?widget.existingItems,
-      newItem,
-    ];
+    if (widget.existingItems != null) {
+      Navigator.pop(context, newItem);
+      return;
+    }
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => SummaryScreen(bookingItems: updatedList),
+        builder: (_) => SummaryScreen(bookingItems: [newItem]),
       ),
     );
   }

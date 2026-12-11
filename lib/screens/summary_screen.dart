@@ -5,6 +5,7 @@ import '../models/booking_item.dart';
 import '../models/booking_record.dart';
 import 'schedule_screen.dart';
 import 'ticket_screen.dart';
+import '../utils/validators.dart';
 
 class SummaryScreen extends StatefulWidget {
   final List<BookingItem> bookingItems;
@@ -57,13 +58,19 @@ class _SummaryScreenState extends State<SummaryScreen> {
     });
   }
 
-  void _addAnotherCourt() {
-    Navigator.push(
+  Future<void> _addAnotherCourt() async {
+    final newItem = await Navigator.push<BookingItem>(
       context,
       MaterialPageRoute(
         builder: (_) => ScheduleScreen(existingItems: _items),
       ),
     );
+
+    if (!mounted || newItem == null) return;
+
+    setState(() {
+      _items.add(newItem);
+    });
   }
 
   void _toggleRacketSwitch(bool value) {
@@ -86,9 +93,49 @@ class _SummaryScreenState extends State<SummaryScreen> {
   }
 
   String _generateBookingCode() {
-    final millis = DateTime.now().millisecondsSinceEpoch.toString();
-    final suffix = millis.substring(millis.length - 4);
-    return 'EXCO-$suffix';
+    int number = DummyData.bookingHistory.length + 1;
+    String code;
+
+    do {
+      code = 'EXCO-${number.toString().padLeft(4, '0')}';
+      number++;
+    } while (
+      DummyData.bookingHistory.any(
+        (record) => record.bookingCode == code,
+      )
+    );
+
+    return code;
+  }
+
+  Future<void> _confirmCheckout() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Konfirmasi Booking'),
+        content: Text(
+          'Total pembayaran: '
+          '${DummyData.formatRupiah(_grandTotal)}\n\n'
+          'Apakah Anda yakin ingin melanjutkan booking?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Konfirmasi'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    _processCheckout();
   }
 
   void _processCheckout() {
@@ -96,6 +143,15 @@ class _SummaryScreenState extends State<SummaryScreen> {
 
     for (final item in _items) {
       for (final time in item.timeSlots) {
+        if (DummyData.isSlotClosed(item.dateKey, time)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Jadwal sudah melewati batas pemesanan.'),
+            ),
+          );
+          return;
+        }
+
         if (DummyData.isSlotBooked(
           item.court.id,
           item.dateKey,
@@ -115,14 +171,6 @@ class _SummaryScreenState extends State<SummaryScreen> {
           return;
         }
       }
-    }
-
-    for (final item in _items) {
-      DummyData.addBookings(
-        item.court.id,
-        item.dateKey,
-        item.timeSlots,
-      );
     }
 
     final bookingCode = _generateBookingCode();
@@ -189,7 +237,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   ),
                 ),
                 Text(
-                  '${_items.length} Lapangan',
+                  '${_items.map((item) => item.court.id).toSet().length} Lapangan',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -379,12 +427,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 12),
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Nama pemesan wajib diisi';
-                      }
-                      return null;
-                    },
+                    validator: Validators.validateName,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -400,12 +443,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 12),
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Nomor HP wajib diisi';
-                      }
-                      return null;
-                    },
+                    validator: Validators.validatePhone,
                   ),
                 ],
               ),
@@ -611,7 +649,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 ),
               ),
               FilledButton.icon(
-                onPressed: _processCheckout,
+                onPressed: _confirmCheckout,
                 icon: const Icon(Icons.check_circle_outline),
                 label: const Text(
                   'Checkout Sekarang',
